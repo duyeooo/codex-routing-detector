@@ -57,7 +57,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="shots-") as tmp:
         work = Path(tmp)
         os.environ[gui.SETTINGS_ENV] = str(work / "settings.json")  # never the user's own settings
-        for lang, suffix in (("en", ""), ("ko", "-ko")):
+        for lang, suffix in (("en", ""), ("ko", "-ko"), ("zh", "-zh")):
             app = webui.WebApp(lang=lang, fake=True, update_check=False, confirm=False)
             try:
                 data = app.init()

@@ -63,7 +63,7 @@ headless Edge; GitHub has no API for it, so it is uploaded by hand under Setting
 Social preview. `docs/mascot-moods.png`, the four moods side by side for release notes, is drawn by
 `tools/make_mood_sheet.py`.
 
-The window's words live in `codex_routing_webtext.py` (Korean and English). The fallback tkinter
+The window's words live in `codex_routing_webtext.py` (Chinese, Korean and English). The fallback tkinter
 window keeps its own strings in `codex_routing_detector_gui.py`.
 
 ![Live monitor guide](screenshot-guide.png)

@@ -21,6 +21,7 @@
 
 <p align="center">
   <a href="https://github.com/darkdarkcocoa/codex-routing-detector/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="README.zh.md">🇨🇳 简体中文</a> ·
   <a href="README.ko.md">🇰🇷 한국어</a> ·
   <a href="#faq">💬 FAQ</a>
 </p>

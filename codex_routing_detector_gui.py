@@ -5,7 +5,7 @@ Wraps codex_routing_detector.run_check() in a tkinter window: pick a model, pres
 which model actually answered. Everything else (how the check works, what the verdicts mean,
 privacy notes) is in README.md.
 
-Flags: --lang ko|en starts in that language. Development-only flags:
+Flags: --lang zh|ko|en starts in that language. Development-only flags:
   --fake          feed the bundled fixture runs instead of launching codex (no quota, no network)
   --auto-check    press Check as soon as the window is up
   --exit-after S  close the window S seconds after a check finished (or failed to start)
@@ -48,6 +48,101 @@ EFFORTS = ["low", "medium", "high", "xhigh"]
 MAX_REPEAT = 10
 
 STRINGS: Dict[str, Dict[str, str]] = {
+    "zh": {
+        "model": "模型", "effort": "推理强度", "repeat": "重复",
+        "wire": "Wire 模式 (mitmproxy)", "no_mitm": "Wire 模式 (未安装 mitmproxy)",
+        "codex_btn": "Codex...", "codex_auto": "自动检测", "codex_pick_title": "选择 codex 可执行文件",
+        "check": "检查", "cancel": "取消", "copy": "复制报告", "save_json": "保存 JSON...", "open_logs": "打开日志目录",
+        "lang": "English", "idle": "已就绪。点击「检查」，程序会为每个模型发送一轮很短的 Codex 请求。",
+        "starting": "正在启动 codex ({version})...", "running": "正在探测 {i}/{n}: {model} ({effort})...",
+        "done": "完成，耗时 {secs}s。原始日志：{dir}", "cancelling": "正在取消...", "cancelled": "已取消。",
+        "failed": "未能启动检查。",
+        "col_n": "#", "col_requested": "请求的模型", "col_kind": "类型", "col_served": "实际响应模型",
+        "col_status": "状态", "col_created": "创建时间 (UTC)", "col_verdict": "判定", "col_id": "响应 ID",
+        "kind_warmup": "预热", "kind_turn": "回合",
+        "banner_idle": "暂无结果", "banner_running": "正在检查...",
+        "banner_rerouted": "检测到模型替换：{pairs}", "banner_ok": "正常：{models} 按请求响应",
+        "banner_error": "无法确认 {models}", "banner_cancelled": "已取消", "banner_fatal": "错误",
+        "banner_unsupported": "{models} 在当前账号上不可用（套餐：{plan}）",
+        "notes": "详情", "account": "账号", "codex": "Codex",
+        "codex_hint": "请点击「Codex...」按钮手动选择 codex 可执行文件（npm 包内的 codex.exe 或 Codex Desktop 安装包内的程序）。",
+        "copied": "报告已复制到剪贴板。", "saved": "已保存到 {path}", "fake": "（示例数据，非真实检查）",
+        "update_new": "NEW v{new}",
+        "update_pip": "发现新版本 {new}：pipx upgrade codex-routing-detector  （或 pip install -U git+{repo}）",
+        "update_manual": "发现新版本 {new}。点击右下角的 NEW 下载。",
+        "update_downloading": "正在更新至 v{new}：已下载 {mb} MB...",
+        "update_restarting": "更新已下载，正在重启为 v{new}...",
+        "update_failed": "自动更新至 v{new} 失败（{err}）。请点击右下角的 NEW 手动下载。",
+        "updated": "已更新至 v{current}。",
+        "subtitle": "究竟是哪个模型回答了你的 Codex 请求？",
+        "brief": "简报",
+        "brief_idle": "点击「检查」，向 Codex 发送一条简短提示，然后从服务器响应中读取实际回答的模型。",
+        "brief_running": "正在向 Codex 发送简短提示并等待服务器返回响应对象...",
+        "brief_rerouted": "你请求了 {models}，但服务器实际用 {served} 进行了响应（{total} 个响应中有 {bad} 个）。",
+        "brief_ok": "{models} 亲自响应了你的请求，当前没有发现替换。",
+        "brief_unsupported": "当前账号（套餐：{plan}）无法使用 {models}，服务器已拒绝。这是套餐限制，并非模型替换。",
+        "brief_error": "对 {models} 的检查未完成：服务器返回 {errors}。",
+        "brief_nodata": "未收到服务器关于 {models} 的响应；请查看下方详情了解 Codex 的输出。",
+        "brief_cancelled": "在完成 {n} 次探测后已取消。",
+        "brief_fatal": "未能启动检查：{error}",
+        "brief_account": "套餐 {plan}，已使用当前周期额度的 {used}%。",
+        "brief_not_limit": "因此这不是因额度耗尽而触发的降级。",
+        "brief_limit": "已达到使用上限，可能会触发备用模型降级。",
+        "brief_advice_rerouted": "建议暂时改用其他模型或稍后再检查，路由状态会随时间变化。如需反馈可点击「复制报告」。",
+        "brief_advice_ok": "目前适合使用该模型。如果之后觉得回答不对劲，可以再检查一次。",
+        "brief_advice_unsupported": "请选择你套餐包含的模型后重新点击「检查」。",
+        "brief_advice_error": "请稍后再点击「检查」；容量不足错误通常很快就会恢复。",
+        "confirm_title": "运行检查？",
+        "confirm_body": "Codex Routing Detector 将以 {model} 模型向 Codex 发送一条简短提示（\"Reply with exactly the single word: pong\"），并读取服务器的响应对象以查看实际回答的模型。",
+        "confirm_skip": "不再询问",
+        "confirm_ok": "检查",
+        "confirm_cancel": "取消",
+        "tab_check": "检查", "tab_live": "实时监控 (CLI)",
+        "live_cfg": "Codex 设置", "live_cfg_value": "模型 {model}  ·  推理强度 {effort}   ({source})",
+        "live_cfg_none": "config.toml 中未指定模型（使用 Codex 默认值）",
+        "live_folder": "工作目录", "live_folder_btn": "目录...", "live_folder_title": "选择启动 Codex 的目录",
+        "live_start": "开始监控", "live_stop": "停止",
+        "live_idle": "未开启。点击「开始监控」会打开一个 Codex CLI 窗口并在这里监控其请求。",
+        "live_running": "正在通过 127.0.0.1:{port} 监控 Codex (pid {pid})。在 Codex 窗口中照常工作即可。",
+        "live_stopped": "已停止。", "live_codex_exit": "Codex 已退出（退出码 {rc}），监控已停止。",
+        "live_failed": "未能启动实时监控。",
+        "live_needs_crypto": "实时监控需要 cryptography 包：pip install cryptography",
+        "live_stop_confirm": "停止监控会同时关闭正在被监控的 Codex 窗口。确定停止吗？",
+        "live_close_confirm": "实时监控正在运行。关闭此窗口也会关闭正在被监控的 Codex 窗口。确定关闭吗？",
+        "live_copy": "复制实时报告", "live_clear": "清空",
+        "col_time": "时间",
+        "banner_live_idle": "实时监控未开启",
+        "banner_live_waiting": "监控中... 等待第一个请求",
+        "banner_live_ok": "目前正常：{n} 个响应均按请求返回",
+        "banner_live_rerouted": "检测到模型替换：{pairs}（{total} 个中有 {bad} 个）",
+        "banner_live_unsupported": "{models} 在当前账号上不可用",
+        "banner_live_error": "暂无已确认的响应（{n} 个错误）",
+        "brief_live_idle": "仅限 Codex CLI。点击「开始监控」后会打开一个经过本机代理的 Codex 终端窗口，你的每次请求及实际回答的模型都会列在这里。暂不支持监控 Codex 桌面端。",
+        "brief_live_running": "Codex 正在独立窗口中运行。服务器一返回响应就会显示在这里，所有流量均不会写入磁盘。",
+        "brief_live_waiting": "还没有请求。请在 Codex 窗口中输入点什么。",
+        "brief_live_rerouted": "尽管 Codex 请求了 {requested}，但 {total} 个响应中有 {bad} 个是由 {served} 回答的。",
+        "brief_live_ok": "目前共有 {n} 个响应，均由 Codex 请求的模型回答。",
+        "brief_live_unsupported": "服务器拒绝当前账号使用 {models}（属于套餐限制，并非模型替换）。",
+        "brief_live_error": "目前服务器只返回了错误（{errors}）。",
+        "confirm_live_title": "启动实时监控？",
+        "confirm_live_body": "将打开一个新的终端窗口运行 Codex CLI。它的连接会经过仅监听本机（127.0.0.1）的本地代理，并使用仅本次会话有效的证书读取每个服务器响应中的模型名。提示词、文件和回答会原样转发且不会保存。停止监控会关闭该 Codex 窗口。",
+        "confirm_live_ok": "启动",
+        "guide_title": "实时监控",
+        "guide_heading": "\U0001F44B  你好！以下是此标签页的功能说明",
+        "guide_body": (
+            "\U0001F680  点击「开始监控」。\nCodex CLI 窗口会自动打开，像平时一样在里面工作即可。\n\n"
+            "\U0001F50D  每次 Codex 调用模型时，此标签页都会核实实际回答的模型\n"
+            "并新增一行：请求的模型、实际响应的模型和判定结果。\n\n"
+            "\U0001F7E2  绿色：你选择的模型亲自回答。\n\U0001F534  红色：被悄悄路由到了其他模型。\n\n"
+            "\U0001F9F9  开头出现小模型行没关系：Codex 会把起对话标题之类的杂活交给\n"
+            "gpt-5.6-luna 或 gpt-5.6-terra。只有「你的模型 -> 其他模型」才是被替换。\n\n"
+            "\U0001F512  一切都在你的电脑本机完成。\n提示词、文件和回答不会被保存，只保留模型名和 ID。\n\n"
+            "\U0001F4BB  仅支持 Codex CLI（不支持桌面端）。\n完成后点击「停止」即可。"
+        ),
+        "guide_ok": "知道了！",
+        "guide_skip": "不再显示",
+        "panel_options": "选项", "panel_results": "结果", "panel_session": "会话",
+    },
     "en": {
         "model": "Model", "effort": "Effort", "repeat": "Repeat",
         "wire": "Wire mode (mitmproxy)", "no_mitm": "Wire mode (mitmproxy missing)",
@@ -148,7 +243,7 @@ STRINGS: Dict[str, Dict[str, str]] = {
         "wire": "Wire 모드 (mitmproxy)", "no_mitm": "Wire 모드 (mitmproxy 없음)",
         "codex_btn": "Codex...", "codex_auto": "자동 탐지", "codex_pick_title": "codex 실행 파일 선택",
         "check": "Check", "cancel": "취소", "copy": "보고서 복사", "save_json": "JSON 저장...", "open_logs": "로그 폴더 열기",
-        "lang": "English", "idle": "준비됨. Check를 누르면 모델마다 짧은 Codex 턴을 하나 보냅니다.",
+        "lang": "中文", "idle": "준비됨. Check를 누르면 모델마다 짧은 Codex 턴을 하나 보냅니다.",
         "starting": "codex 시작 중 ({version})...", "running": "검사 중 {i}/{n}: {model} ({effort})...",
         "done": "완료 ({secs}초). 원문 로그: {dir}", "cancelling": "취소하는 중...", "cancelled": "취소됨.",
         "failed": "검사를 시작하지 못했습니다.",
@@ -241,6 +336,8 @@ STRINGS: Dict[str, Dict[str, str]] = {
 }
 
 MENU: Dict[str, Dict[str, str]] = {
+    "zh": {"help": "帮助", "usage": "使用说明", "terms": "术语表", "about": "关于", "close": "关闭",
+           "guide": "实时监控指南"},
     "en": {"help": "Help", "usage": "How to use", "terms": "Glossary", "about": "About", "close": "Close",
            "guide": "Live monitor guide"},
     "ko": {"help": "도움말", "usage": "기본 사용법", "terms": "용어 설명", "about": "정보", "close": "닫기",
@@ -248,6 +345,43 @@ MENU: Dict[str, Dict[str, str]] = {
 }
 
 HELP_USAGE = {
+    "zh": """使用说明
+
+1. 选择要检查的模型，默认读取 ~/.codex/config.toml 中配置的模型。
+
+2. 点击「检查」。每次探测都是一轮很短的 Codex 请求（"Reply with exactly the single word: pong"）。探测完成后结果会逐行填入表格，点击「取消」可中止运行。
+
+3. 查看横幅结果。
+检测到模型替换：服务器返回了与你请求不同的模型。
+正常：你请求的模型亲自回答了。
+当前账号不可用：你的套餐未包含该模型（服务器已拒绝），请换一个模型。
+无法确认：服务器报错或响应缺失，请再次点击「检查」。
+
+4. 「复制报告」会把包含响应 ID 的完整文本报告复制到剪贴板，适合提交 Bug 或联系支持。「保存 JSON」会将同样的数据存为 JSON 文件。「打开日志目录」可查看原始服务器消息。
+
+选项说明
+
+推理强度：随探测发送的 reasoning effort。low 成本最低，目前观察到的替换现象与该值无关。
+重复：将每次探测重复 N 次（1～10）。因为服务器路由状态会随时间变化，重复测试很有用。
+Wire 模式：改用 mitmproxy 抓包而非 trace 日志（需要 pip install mitmproxy）。
+Codex...：如果未能自动找到 codex 可执行文件，可在这里手动选择。
+
+实时监控（第二个标签页，仅限 Codex CLI）
+
+不发送探测请求，而是直接观察你自己的 Codex 会话。点击「开始监控」会打开一个新的 Codex CLI 终端窗口，照常在里面工作即可。每次发起请求，服务器一回答就会列在表格里，显示 Codex 请求的模型、实际回答的模型以及判定结果。横幅和简报会实时汇总情况。
+
+「Codex 设置」会显示 ~/.codex/config.toml 中的模型与推理强度（文件变更时自动重读），让你知道 Codex 会请求什么模型。「工作目录」是 Codex 窗口打开时所在的文件夹。
+
+点击「停止」会同时关闭 Codex 窗口（离开监控代理它无法连接服务器）。手动关闭 Codex 也会自动结束监控。「复制实时报告」可把表格内容复制到剪贴板。
+
+暂不支持监控 Codex 桌面端：它是打包应用，不会接受其他程序传入的环境变量。桌面端用户请使用「检查」标签页。
+
+开销与隐私
+
+一次检查会对每个模型发送最多两个请求（预热 + 回合，Codex 0.179 起直接发回合），计入普通 Codex 用量。实时监控本身不发请求。
+检查日志会包含线程 ID、账号用户 ID 和探测提示词，但不会记录令牌或 Cookie，也绝不写入请求正文或你的主目录路径。
+实时监控只在内存中保留模型名、响应 ID、状态、时间戳和错误码。你的提示词、文件和模型回答只会原样转发，绝不会保存。它仅监听 127.0.0.1，证书仅在本次会话期间生成并在结束后删除，不会安装到系统证书存储中。
+""",
     "en": """HOW TO USE
 
 1. Pick the model to check. The default is the model in ~/.codex/config.toml.
@@ -325,6 +459,56 @@ Codex 데스크톱 앱은 감시할 수 없습니다. 패키지 형태로 설치
 }
 
 HELP_TERMS = {
+    "zh": """术语表
+
+请求的模型
+客户端在请求中填写的模型名，也就是你选择的模型。
+
+实际响应模型
+服务器写入自身响应对象（response.created / response.completed）的模型名，即真正回答的模型。它直接来自原始 WebSocket 消息帧，而非 Codex 日志。
+
+回合
+你的正式请求：提示词发往服务器并由模型生成回答，其响应带有 previous_response_id。
+
+预热
+Codex 在正式回合前自行发送、不含用户输入的请求，用来建立连接并预加载系统提示词（内部称 prewarm）。它同样是对所选模型的真实请求，若由其他模型响应，也是被替换的证据。
+
+对照组（仅命令行）
+命令行版本可在你的模型之后再检查第二个模型（--control，默认 gpt-5.6-sol）：如果对照模型正常而你的不正常，说明替换只针对你的模型。窗口版不使用对照组。
+
+推理强度
+model_reasoning_effort：low / medium / high / xhigh，以及部分模型支持的 max。
+
+Service tier
+"priority"（更快，消耗更多额度）或默认，读取自 config.toml。
+
+响应 ID
+服务器为每次响应分配的 ID（resp_...）。反馈 Bug 时附上它，便于服务商查询该请求。
+
+创建时间 (UTC)
+服务器记录的响应时间戳。
+
+状态
+服务器报告的 completed / failed / in_progress。
+
+判定结果
+
+ok：按请求响应且回合正常完成。
+REROUTED：某个响应对象指明了不同的模型（预热或回合皆算，哪怕随后失败）。
+ERROR：服务器返回了错误，例如 server_is_overloaded（Codex 显示为 "Selected model is at capacity"）。这不是替换，请重试。
+UNSUPPORTED：服务器拒绝当前账号使用该模型（"not supported when using Codex with a ChatGPT account" 等）。你的套餐不含该模型，不是替换。
+UNKNOWN：无法确认。缺少 model 字段、回合未完成，或仅看到预热响应。
+NO_DATA：完全没有 WebSocket 帧。Codex 未登录、启动失败，或使用了本工具无法读取的传输方式（见行下方说明）。
+
+模式说明
+
+Trace 模式（默认）：以 RUST_LOG=tungstenite::protocol=trace 运行 codex，让 WebSocket 库在 Codex 代码接触前原样打印每条接收到的帧。
+Wire 模式：用临时证书启动本地 mitmproxy，记录 WebSocket 双向流量。需要安装 mitmproxy。
+实时监控：在 127.0.0.1 运行内置代理和会话专用证书；启动 Codex CLI 时设置 HTTPS_PROXY 和 CODEX_CA_CERTIFICATE 指向它，从而在转发时解码 responses WebSocket。不会篡改或保存任何内容。
+
+限额 (rate limits)
+「账号」行显示套餐类型以及已使用的周期额度比例。若 limit_reached 为 False，说明替换并非因为达到用量上限而触发的降级。
+""",
     "en": """GLOSSARY
 
 Requested model
@@ -428,6 +612,15 @@ Wire 모드: 임시 인증서로 로컬 mitmproxy를 띄워 WebSocket 양방향�
 }
 
 HELP_ABOUT = {
+    "zh": """codex-routing-detector v{version}
+
+通过读取服务器写入响应对象的模型名，查看究竟是哪个模型回答了你的 Codex 请求。
+该项目创建于 2026-09-22，当时抓包发现 ChatGPT Pro 账号上的 gpt-6-astra 请求
+实际由 gpt-5.6-luna 提供服务。
+
+命令行版本（codex_routing_detector.py）支持更多选项，详见 README.md。
+源码与更新：{repo}
+""",
     "en": """codex-routing-detector v{version}
 
 Shows which model actually answers your Codex requests, by reading the model name the server
@@ -1029,7 +1222,7 @@ def apply_theme(root: tk.Tk) -> None:
 
 
 class App:
-    def __init__(self, root: tk.Tk, lang: str = "en", fake: bool = False, exit_after: Optional[float] = None,
+    def __init__(self, root: tk.Tk, lang: str = "zh", fake: bool = False, exit_after: Optional[float] = None,
                  update_check: bool = True, auto_update: bool = True, updated_from: Optional[str] = None,
                  confirm: bool = True) -> None:
         self.root = root
@@ -1452,7 +1645,9 @@ class App:
             self.lbl_brief.configure(text=self.s("brief_idle"))
 
     def toggle_language(self) -> None:
-        self.lang = "ko" if self.lang == "en" else "en"
+        order = ("en", "ko", "zh")
+        idx = order.index(self.lang) if self.lang in order else 0
+        self.lang = order[(idx + 1) % len(order)]
         self.settings["lang"] = self.lang
         save_settings(self.settings)
         self._apply_language()
@@ -2097,7 +2292,7 @@ def _report_startup_error(msg: str) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="codex-routing-detector-gui", add_help=True)
-    ap.add_argument("--lang", default=None, choices=["en", "ko"], help="interface language (remembered)")
+    ap.add_argument("--lang", default=None, choices=["en", "ko", "zh"], help="interface language (remembered)")
     ap.add_argument("--fake", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--auto-check", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--auto-live", action="store_true", help=argparse.SUPPRESS)
@@ -2117,7 +2312,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         _report_startup_error("fixtures not found; --fake needs tests/fixtures next to this file")
         return 1
     _enable_dpi_awareness()
-    lang = a.lang or load_settings().get("lang") or "en"
+    lang = a.lang or load_settings().get("lang") or "zh"
     try:
         root = tk.Tk()
         app = App(root, lang=lang, fake=a.fake, exit_after=a.exit_after,

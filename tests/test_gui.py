@@ -84,6 +84,11 @@ class GuiSmoke(unittest.TestCase):
         self.assertIn("바꿔치기 감지", self.app.banner.cget("text"))
         self.assertEqual(len(self.app.tree.get_children()), 2)
         self.app.toggle_language()
+        self.assertEqual(self.app.btn_cancel.cget("text"), "取消")
+        self.assertEqual(self.app.tree.heading("served")["text"], "实际响应模型")
+        self.assertIn("检测到模型替换", self.app.banner.cget("text"))
+        self.assertEqual(len(self.app.tree.get_children()), 2)
+        self.app.toggle_language()
         self.assertEqual(self.app.btn_cancel.cget("text"), "Cancel")
 
     def test_window_runs_no_control_probe(self):

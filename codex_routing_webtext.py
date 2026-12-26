@@ -1,5 +1,5 @@
 """Words of the web window (codex_routing_webui): status lines, dialogs, the plain-words verdict
-and the help pages, in Korean and English.
+and the help pages, in Chinese, Korean and English.
 
 The fallback tkinter window keeps its own texts in codex_routing_detector_gui (they describe
 that window's controls). Here the tone is friendly, and the verdict only says which model was
@@ -12,6 +12,41 @@ from typing import Dict
 
 # Status lines and dialogs. Every key overrides the same key in codex_routing_detector_gui.STRINGS.
 TEXT: Dict[str, Dict[str, str]] = {
+    "zh": {
+        "starting": "正在准备 Codex ({version})...",
+        "cancelling": "正在取消...",
+        "cancelled": "已取消检查。",
+        "failed": "未能启动检查。",
+        "copied": "报告已复制！",
+        "saved": "已保存到 {path}",
+        "fake": "（示例数据，并非真实检查）",
+        "codex_hint": "请在检查页「设置」栏最右侧点击「codex · 自动检测」，手动选择 codex 可执行文件"
+                      "（npm 包内的 codex.exe 或 Codex Desktop 安装包内的程序）。",
+        "live_needs_crypto": "实时监控需要安装 cryptography 包：pip install cryptography",
+        "live_codex_exit": "Codex 已退出（退出码 {rc}），实时监控也已停止。",
+        "live_stopped": "已停止。",
+        "live_cfg_none": "默认",
+        "confirm_title": "开始检查吗？",
+        "confirm_body": "我将通过 Codex 向 **{model}** 发送一条很短的提示，请它只回复 \"pong\"。"
+                        "然后我会读取服务器返回的响应对象，看看实际上是哪个模型回答的。"
+                        "这会消耗极少量的 Codex 用量。",
+        "confirm_skip": "不再提示",
+        "confirm_ok": "开始检查",
+        "confirm_cancel": "暂不",
+        "confirm_live_title": "启动实时监控吗？",
+        "confirm_live_body": "我会在新的终端窗口中打开 Codex CLI。它的流量会经过本机代理"
+                             "（仅限 127.0.0.1），并使用仅在本次会话有效的证书来读取服务器响应中的模型名称。"
+                             "提示词、文件和回答只会原样转发，不会被保存。停止监控时，该 Codex 窗口也会一并关闭。",
+        "confirm_live_ok": "启动",
+        "live_stop_confirm": "停止后，正在监控的 Codex 窗口也会一并关闭。现在停止吗？",
+        "live_close_confirm": "实时监控仍在运行。关闭此窗口也会关闭正在监控的 Codex 窗口。确定关闭吗？",
+        "update_pip": "发现新版本 v{new}！更新命令：pipx upgrade codex-routing-detector",
+        "update_manual": "发现新版本 v{new}！请点击左下角 NEW 获取。",
+        "update_downloading": "正在下载 v{new}... {mb} MB",
+        "update_restarting": "下载完成！正在重启为 v{new}...",
+        "update_failed": "自动更新到 v{new} 失败（{err}）。请点击左下角 NEW 手动获取。",
+        "updated": "已更新到 v{current}！",
+    },
     "ko": {
         "starting": "Codex를 준비하는 중이에요 ({version})...",
         "cancelling": "취소하는 중이에요...",
@@ -92,6 +127,39 @@ TEXT: Dict[str, Dict[str, str]] = {
 # The verdict card: headline and the plain-words paragraph under it. Model names are **bold**;
 # no plan or usage talk here (that lives in Details and the copied report).
 VERDICT: Dict[str, Dict[str, str]] = {
+    "zh": {
+        "idleBrief": "点击「开始检查」，我会向 Codex 发送一条很短的提示，再告诉你实际上是哪个模型回答的。",
+        "runBrief": "提示已发出，正在看是谁来回答...",
+        "okHead": "正常！{model} 本身回答了",
+        "okBrief": "你请求了 **{model}**，实际也是 **{model}** 本身回答的。这次没有被替换！",
+        "badBrief": "你请求了 **{requested}**，但实际回答的是 **{served}**！（共 {total} 个响应中有 {bad} 个）",
+        "badTip": "可以过一会儿再检查一次，或者先暂时换个模型使用。",
+        "unsupportedHead": "当前账号无法使用此模型",
+        "unsupportedBrief": "你请求了 **{requested}**，但服务器表示当前账号不能使用这个模型。"
+                            "这不属于模型被替换，请换一个当前账号可用的模型再试。",
+        "errorHead": "未能完成检查",
+        "errorBrief": "你请求了 **{requested}**，但服务器没有返回回答，而是返回了错误（{errors}）。"
+                      "这不属于模型被替换，请稍后再试。",
+        "nodataBrief": "你请求了 **{requested}**，但没有收到服务器返回的完整响应。原因已写在下方「详细信息」里。",
+        "fatalHead": "未能启动检查",
+        "fatalBrief": "哎呀！具体原因已写在下方「详细信息」里。",
+        "cancelledBrief": "检查在中途取消了。准备好后随时点击 **重新检查**。",
+        "liveIdleHead": "监控休息中",
+        "liveIdleBrief": "点击「开始监控」就会打开一个 Codex CLI 窗口。之后每次发起请求，我都会在这里新增一行，"
+                         "标明实际回答的模型。（暂不支持监控 Codex 桌面端）",
+        "liveWaitHead": "正在监控...",
+        "liveWaitBrief": "Codex 窗口已经打开！在里面随便输入点什么，我马上就能告诉你实际是谁在回答。",
+        "livePendingBrief": "Codex 请求了 **{requested}**，正在等待响应完成...",
+        "liveOkHead": "目前一切正常",
+        "liveOkBrief": "Codex 请求了 **{requested}**，目前收到的全部 {n} 个响应都由 **{requested}** 本身回答。",
+        "liveBadBrief": "Codex 请求了 **{requested}**，但 {total} 个响应中有 {bad} 个是由 **{served}** 回答的！",
+        "liveUnsupportedBrief": "Codex 请求了 **{requested}**，但服务器表示当前账号不能使用这个模型。这不属于模型被替换。",
+        "liveErrorHead": "服务器返回了错误",
+        "liveErrorBrief": "Codex 请求了 **{requested}**，但目前服务器只返回了错误（{errors}）。这不属于模型被替换。",
+        "liveUnknownHead": "有响应无法确认",
+        "liveUnknownBrief": "Codex 请求了 **{requested}**，但目前还没有可确认的完整响应。这不属于模型被替换；"
+                            "可以在列表的「状态」列查看原因。",
+    },
     "ko": {
         "idleBrief": "검사하기를 누르면 Codex에 아주 짧은 프롬프트 하나를 보내고, 실제로 어떤 모델이 대답했는지 "
                      "알려 드릴게요.",
@@ -174,6 +242,134 @@ VERDICT: Dict[str, Dict[str, str]] = {
 # Help pages. A section is {"icon", "title", "items"} and may set "numbered"; an item is a string,
 # {"term", "text"} or {"chip", "tone", "text"} (tone: ok / bad / warn / idle).
 HELP: Dict[str, dict] = {
+    "zh": {
+        "usage": [
+            {"icon": "🐾", "title": "只需一个按钮", "numbered": True, "items": [
+                "在 **设置** 栏选择要检查的模型，默认读取 `~/.codex/config.toml` 中配置的模型。",
+                "点击 **开始检查**，我会向 Codex 发送一条很短的提示，请它只回复 \"pong\"。",
+                "大约 30 秒后，顶部大卡片就会给出结论。下方的 **响应记录** 会把请求的模型和实际响应的模型并排显示。",
+            ]},
+            {"icon": "🎨", "title": "通过卡片颜色看结果", "items": [
+                {"chip": "被替换", "tone": "bad", "text": "实际回答的是另一个模型，而不是你请求的模型。"},
+                {"chip": "正常", "tone": "ok", "text": "你选的模型亲自回答了。"},
+                {"chip": "需排查", "tone": "warn", "text": "服务器拒绝了当前账号不可用的模型、返回了 "
+                 "\"at capacity\" 之类的错误，或没有收到完整响应。这不属于模型被替换，具体原因见 **详细信息**。"},
+            ]},
+            {"icon": "📋", "title": "保存检查结果", "items": [
+                {"term": "复制报告", "text": "把包含响应 ID 的完整文本报告复制到剪贴板，可直接贴到 Issue 或工单里。"},
+                {"term": "保存 JSON", "text": "把同样的报告保存为 JSON 文件。"},
+                {"term": "日志目录", "text": "打开存放服务器原始响应消息的文件夹。"},
+                {"term": "详细信息", "text": "显示账号套餐与用量、Codex 路径和日志位置。"},
+            ]},
+            {"icon": "⚙️", "title": "认识「设置」栏", "items": [
+                {"term": "模型", "text": "列表来自 Codex 自身的模型目录。列表中没有的模型可选择底部的 "
+                 "**手动输入...**。像 `openai/gpt-6-astra` 这样带 `openai/` 前缀的名称会去掉前缀后检查"
+                 "（服务器会拒绝带前缀的名称）。"},
+                {"term": "推理强度", "text": "随检查请求发送的 `reasoning effort`。这里只列出所选模型支持的档位"
+                 "（已排除 `ultra`：它会拉起子代理，开销太高）。`low` 消耗最少，而目前已观察到的替换现象与该值无关。"},
+                {"term": "重复", "text": "连续检查 1～10 次，方便观察服务器路由是否会来回波动。"},
+                {"term": "Wire 模式", "text": "用 mitmproxy 在 Codex 外部记录通信。判定结果与默认模式相同，"
+                 "需要给别人展示抓包证据时可以打开。先运行 `pip install mitmproxy`，再重开本窗口即可启用开关。"},
+                {"term": "codex · 自动检测", "text": "程序会自动查找 codex 可执行文件；只有找不到时，"
+                 "才需要点击这里手动选择。"},
+            ]},
+            {"icon": "👀", "title": "实时监控（仅限 Codex CLI）", "items": [
+                "点击 **开始监控** 会打开一个新的 Codex CLI 窗口。照常在里面工作即可，每次请求都会在这里新增一行。",
+                "**会话** 栏会显示 `config.toml` 中的 **模型** 和 **推理强度**。文件改动后会自动重读，"
+                "点击 **config.toml** 可直接打开文件。",
+                "**文件夹** 是 Codex 窗口的启动目录，点击 **开始监控** 按钮旁的路径即可修改。"
+                "仅在监控未开启时可改，选过一次就会记住。",
+                "点击 **停止** 会一并关闭该 Codex 窗口，因为离开监控代理它无法连上服务器。"
+                "直接关闭 Codex 窗口也会停止监控。",
+                "点击 **复制报告** 可把列表内容复制到剪贴板；停止监控后点 **清空**，或再次点击 **开始监控**，"
+                "即可清空列表。",
+                "暂不支持监控 Codex 桌面端。桌面端用户请使用 **检查** 页。",
+            ]},
+            {"icon": "🔒", "title": "开销与隐私", "items": [
+                "每次检查会发送 1～2 个小请求（0.179 之前版本含预热 + 回合，0.179 起直接发回合）；"
+                "**重复** 设为 3 就会发送多轮。这些请求按普通 Codex 用量计费；实时监控本身不额外发请求。",
+                "检查日志会保留线程 ID、账号用户 ID 和探测提示词，不包含令牌或 Cookie，也绝不记录请求正文或主目录路径。",
+                "实时监控只在内存中保存模型名、响应 ID、状态、时间、错误码以及套餐与用量行。"
+                "提示词、文件和模型回答只会原样转发，不会保存。",
+                "代理仅监听 127.0.0.1，证书仅用于本次会话，结束后立即删除，不会安装到系统证书存储中。",
+                "启动时会向 `api.github.com` 请求一次是否有新版本。exe 版会自动下载、校验并完成更新"
+                "（`--no-auto-update` 可关闭自动替换，`--no-update-check` 可连检查也一起跳过）。除此之外不会联网。",
+            ]},
+        ],
+        "terms": [
+            {"icon": "🔤", "title": "常见词语", "items": [
+                {"term": "请求的模型", "text": "你选择的模型，也就是客户端写在请求里的名称。"},
+                {"term": "实际响应的模型", "text": "服务器写在自己响应对象（`response.created`、`response.completed`）"
+                 "里的模型名。这是真正回答的模型，直接读取自原始 WebSocket 消息，而非 Codex 日志。"},
+                {"term": "回合", "text": "真正携带提示词并获取模型回答的请求。"},
+                {"term": "预热", "text": "Codex 在正式回合前自动发送的准备请求（内部称 `prewarm`）。"
+                 "它同样是针对所选模型的真实请求，如果预热由其他模型回答，也算被替换的证据。"},
+                {"term": "响应 ID", "text": "服务器为每次响应分配的 ID（`resp_...`）。反馈问题时附上它，"
+                 "方便服务商定位请求。"},
+                {"term": "时间", "text": "检查页显示服务器记录的 UTC 时间（以 `Z` 结尾）；实时监控页显示本机时间。"},
+                {"term": "状态", "text": "服务器原样返回的 `completed` / `failed` / `in_progress`。"},
+            ]},
+            {"icon": "🏷️", "title": "判定结果", "items": [
+                "在表格中，每一行的颜色就代表判定结果；鼠标悬停在行上可看到下列名称，详细信息和复制出的报告也使用相同名称。",
+                {"chip": "ok", "tone": "ok", "text": "所选模型回答了，并且回合正常完成。"},
+                {"chip": "REROUTED", "tone": "bad", "text": "响应对象里写着另一个模型名。无论是预热还是回合，"
+                 "哪怕该响应随后失败，也算模型被替换的证据。"},
+                {"chip": "UNSUPPORTED", "tone": "warn", "text": "服务器拒绝让当前账号使用此模型。不属于模型被替换。"},
+                {"chip": "ERROR", "tone": "warn", "text": "服务器错误，例如 `server_is_overloaded`，"
+                 "在 Codex 中显示为 \"Selected model is at capacity\"。请稍后再试。"},
+                {"chip": "UNKNOWN", "tone": "warn", "text": "无法确认：响应中没有模型字段、回合未完成就中断，"
+                 "或只看到了预热响应。"},
+                {"chip": "NO_DATA", "tone": "warn", "text": "完全没有看到 WebSocket 消息。可能是未登录、"
+                 "Codex 启动失败，或使用了本工具无法读取的传输方式（例如较旧版本通过 HTTP 流式传输）。"
+                 "具体原因见详细信息。"},
+            ]},
+            {"icon": "🔧", "title": "它是怎么查出来的？", "items": [
+                {"term": "Trace 模式", "text": "默认方式。以 `RUST_LOG=tungstenite::protocol=trace` 运行 Codex，"
+                 "让内部的 WebSocket 库在 Codex 处理消息之前原样输出每条收到的消息，再从中读取模型名。"},
+                {"term": "Wire 模式", "text": "使用带临时证书的本地 mitmproxy，记录 WebSocket 的双向流量。"},
+                {"term": "实时监控", "text": "在 127.0.0.1 启动内置代理并生成仅本次会话有效的证书。"
+                 "Codex CLI 启动时将 `HTTPS_PROXY` 指向代理、`CODEX_CA_CERTIFICATE` 指向该证书，"
+                 "只读经过的响应，不修改也不保存。"},
+                {"term": "对照组", "text": "命令行版本默认会在你的模型之后再检查一个对照模型（`gpt-5.6-sol`），"
+                 "可用 `--control` 指定或 `--no-control` 关闭。如果对照模型正常而你的不正常，说明替换只针对你的模型。"
+                 "桌面窗口版不使用对照组。"},
+            ]},
+        ],
+        "guide": {
+            "heading": "你好！这个标签页是用来做什么的",
+            "items": [
+                {"icon": "🚀", "title": "点击「开始监控」",
+                 "text": "会自动打开一个新的 Codex CLI 窗口，像平时一样在里面工作即可。"},
+                {"icon": "🔍", "title": "每次响应记录一行",
+                 "text": "Codex 每调用一次模型，我就会确认实际是谁回答的，并把请求的模型和实际响应的模型并排写在一行里，"
+                         "用行颜色表示判定结果。"},
+                {"icon": "🚦", "title": "绿色正常，红色被替换",
+                 "text": "绿色说明就是你选的模型回答的；红色说明被悄悄换成了别的模型；"
+                         "琥珀色说明有情况需要查看，比如服务器报错。"},
+                {"icon": "🧹", "title": "开头出现小模型行没关系",
+                 "text": "新对话开始时，Codex 可能会把起对话标题之类的杂活交给 `gpt-5.6-luna` 或 `gpt-5.6-terra` "
+                         "等小模型。像 `gpt-5.6-luna → gpt-5.6-luna` 这样请求的和回答的一致，就不算替换。"
+                         "只有 **你的模型 → 其他模型** 才是被替换。"},
+                {"icon": "🔒", "title": "全程留在本机",
+                 "text": "提示词、文件和回答不会被保存，只在内存中保留模型名和 ID 等简短记录。"},
+                {"icon": "💻", "title": "仅限 Codex CLI",
+                 "text": "暂不支持监控桌面端应用。用完后点击「停止」即可。"},
+            ],
+            "skip": "不再显示此提示",
+            "ok": "知道了！",
+        },
+        "about": {
+            "lead": "这位薄荷色头发的小侦探，会举着放大镜帮你看清究竟是哪个模型回答了你的 Codex 请求。",
+            "paras": [
+                "她直接读取服务器写在响应对象里的模型名——那是真正回答的模型，而不是界面上显示的名字。",
+                "这个工具诞生于 2026 年 9 月 22 日，当时抓包发现 ChatGPT Pro 账号上的 gpt-6-astra 请求"
+                "实际是由 gpt-5.6-luna 处理的。",
+                "命令行版本（`codex-routing-detector`，源码下为 `python codex_routing_detector.py`）"
+                "提供更多选项，详见 README。",
+            ],
+            "repo": "在 GitHub 上查看",
+        },
+    },
     "ko": {
         "usage": [
             {"icon": "🐾", "title": "검사는 버튼 하나면 끝나요", "numbered": True, "items": [

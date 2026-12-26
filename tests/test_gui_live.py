@@ -109,9 +109,12 @@ class LiveTab(unittest.TestCase):
         self.assertEqual(rows[0][5], "completed")
         self.assertEqual(str(self.app.btn_live_copy["state"]), "normal")
 
-        # language toggle keeps the rows and relabels the banner
+        # language toggle keeps the rows and relabels the banner (en -> ko -> zh -> en)
         self.app.toggle_language()
         self.assertIn("바꿔치기 감지", self.app.live_banner.cget("text"))
+        self.assertEqual(len(self.app.live_tree.get_children()), 1)
+        self.app.toggle_language()
+        self.assertIn("检测到模型替换", self.app.live_banner.cget("text"))
         self.assertEqual(len(self.app.live_tree.get_children()), 1)
         self.app.toggle_language()
 

@@ -8,7 +8,7 @@ the page only renders a view model pushed from here and calls back through pyweb
 Falls back to the tkinter window (codex_routing_detector_gui) when pywebview or a web engine is
 not available.
 
-Flags: --lang ko|en starts in that language. Development-only flags:
+Flags: --lang zh|ko|en starts in that language. Development-only flags:
   --fake          feed the bundled fixture runs instead of launching codex (no quota, no network)
   --auto-check    press Check as soon as the window is up
   --auto-live     start the live monitor as soon as the window is up
@@ -69,6 +69,40 @@ MAX_REPEAT = tkgui.MAX_REPEAT
 # Labels and headlines of the redesigned page (the briefing paragraphs, help texts and
 # confirmation dialogs reuse tkgui.STRINGS / HELP_* so both UIs stay in step).
 UI: Dict[str, Dict[str, str]] = {
+    "zh": {
+        "subtitle": "究竟是哪个模型回答了你的请求？",
+        "tabCheck": "检查", "tabLive": "实时监控",
+        "settings": "设置", "session": "会话",
+        "model": "模型", "effort": "推理强度", "repeat": "重复",
+        "wire": "Wire 模式", "wireOff": "Wire 模式 (未安装 mitmproxy)",
+        "results": "响应记录", "copy": "复制报告", "json": "保存 JSON", "logs": "日志目录",
+        "clear": "清空",
+        "colKind": "类型", "colRoute": "请求 → 实际响应", "colStatus": "状态", "colTime": "时间",
+        "colId": "响应 ID", "routeAsked": "请求的模型", "routeServed": "实际响应的模型",
+        "empty": "还没有检查过。只需点击一下按钮即可开始。",
+        "liveEmpty": "在 Codex 窗口里输入点什么，响应就会显示在这里。",
+        "details": "详细信息", "detailsHint": "账号 · Codex 路径 · 日志位置",
+        "detailsHintLive": "代理 · 会话记录",
+        "detailsEmpty": "暂时没有记录。",
+        "liveFolder": "文件夹",
+        "foot": "只发送一条简短提示，读取服务器写回的模型名。",
+        "idleHead": "准备好了", "runHead": "正在排查中...",
+        "badHead": "检测到模型替换",
+        "cancelledHead": "已取消",
+        "cta": "开始检查", "ctaAgain": "重新检查", "ctaRun": "检查中...", "cancel": "取消",
+        "chipIdle": "待机", "chipRun": "检查中", "chipOk": "正常", "chipBad": "被替换",
+        "chipWarn": "需排查",
+        "statusIdle": "已就绪", "statusDone": "耗时 {secs}s",
+        "statusProbe": "探测 {i}/{n} · {model} ({effort})",
+        "liveStart": "开始监控", "liveStop": "停止",
+        "liveChipOff": "未开启", "liveChipOn": "监控中", "liveChipBad": "被替换", "liveChipWarn": "需排查",
+        "liveStatusOff": "待机中",
+        "helpUsage": "使用说明", "helpTerms": "术语表", "helpGuide": "实时监控指南",
+        "helpAbout": "关于", "helpTitle": "帮助", "close": "关闭", "ok": "确定",
+        "statusPreparing": "正在准备 Codex...", "confirmRepeat": "重复次数设为 {n}，将发送 {n} 轮。",
+        "closeTitle": "关闭窗口？",
+        "customModel": "手动输入...", "customModelTitle": "输入模型名称",
+    },
     "ko": {
         "subtitle": "내 요청에 실제로 답한 모델은?",
         "tabCheck": "검사", "tabLive": "라이브 모니터",
@@ -93,6 +127,7 @@ UI: Dict[str, Dict[str, str]] = {
         "chipIdle": "대기", "chipRun": "검사 중", "chipOk": "정상", "chipBad": "바꿔치기",
         "chipWarn": "확인 필요",
         "statusIdle": "준비됨", "statusDone": "{secs}초 소요",
+        "statusProbe": "probe {i}/{n} · {model} ({effort})",
         "liveStart": "모니터링 시작", "liveStop": "중지",
         "liveChipOff": "꺼짐", "liveChipOn": "감시 중", "liveChipBad": "바꿔치기", "liveChipWarn": "확인 필요",
         "liveStatusOff": "대기 중",
@@ -126,6 +161,7 @@ UI: Dict[str, Dict[str, str]] = {
         "chipIdle": "Idle", "chipRun": "Checking", "chipOk": "OK", "chipBad": "Rerouted",
         "chipWarn": "Needs a look",
         "statusIdle": "ready", "statusDone": "done in {secs}s",
+        "statusProbe": "probe {i}/{n} · {model} ({effort})",
         "liveStart": "Start monitoring", "liveStop": "Stop",
         "liveChipOff": "Off", "liveChipOn": "Watching", "liveChipBad": "Rerouted", "liveChipWarn": "Needs a look",
         "liveStatusOff": "idle",
@@ -184,8 +220,11 @@ __FONT_KO_FACES__
   --ink: #f3f5fb; --body: #c6cce0; --muted: #929bb9; --faint: #6f7898;
   --accent: #8b7bff; --accent2: #c46bff; --accent-ink: #b9b0ff;
   --ok: #3ee6a0; --bad: #ff5872; --warn: #ffb547; --run: #5cc8ff;
-  --sans: "Segoe UI Variable Text", "Segoe UI", "NanumSquareRound", "Malgun Gothic", system-ui, sans-serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI", "NanumSquareRound", "Malgun Gothic", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
+}
+:lang(zh) {
+  --sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "NanumSquareRound", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -522,7 +561,7 @@ body.opening .page > :nth-child(4) { animation-delay: .2s; }
       <div class="tab" id="tab-live"><span></span><div class="bar"></div></div>
     </nav>
     <div class="langtoggle win" id="langtoggle">
-      <span data-lang="ko">한국어</span><span data-lang="en">EN</span>
+      <span data-lang="zh">中文</span><span data-lang="ko">한국어</span><span data-lang="en">EN</span>
     </div>
     <button class="helpbtn win" id="helpbtn">?</button>
   </div>
@@ -777,6 +816,7 @@ function render(vm) {
   if (!crd.T) { crd.pendingVm = vm; return; }  // a push can land before init() resolves
   const langChanged = crd.prevLang !== null && crd.prevLang !== vm.lang;
   crd.vm = vm;
+  document.documentElement.lang = vm.lang;
   const s = t();
   renderStatics();
 
@@ -1231,7 +1271,7 @@ class WebApp:
     the page calls the public methods through js_api, Python pushes the view model back with
     render()."""
 
-    def __init__(self, lang: str = "en", fake: bool = False, exit_after: Optional[float] = None,
+    def __init__(self, lang: str = "zh", fake: bool = False, exit_after: Optional[float] = None,
                  update_check: bool = True, auto_update: bool = True, updated_from: Optional[str] = None,
                  confirm: bool = True) -> None:
         self.window = None  # set by main() after create_window
@@ -1353,7 +1393,7 @@ class WebApp:
                 return self.s("cancelling")
             if self.progress and self.progress[0] == "probe_start":
                 i = self.progress[1]
-                return f"probe {i['i']}/{i['n']} · {i['model']} ({i['effort']})"
+                return self.u("statusProbe", i=i["i"], n=i["n"], model=i["model"], effort=i["effort"])
             if self.progress and self.progress[0] == "start":
                 return self.s("starting", version=self.progress[1]["codex_version"])
             return self.u("statusPreparing")
@@ -1429,8 +1469,9 @@ class WebApp:
                     if verdict == "REROUTED":
                         bad += 1
                         served.update(m for m in r.models_seen if not cmc.models_match(p.requested, m)[0])
-            return " ".join([self.v("badBrief", requested=requested, served=", ".join(sorted(served)) or "?",
-                                    bad=bad, total=total), self.v("badTip")])
+            sep = "" if self.lang == "zh" else " "
+            return sep.join([self.v("badBrief", requested=requested, served=", ".join(sorted(served)) or "?",
+                                      bad=bad, total=total), self.v("badTip")])
         if res.overall == "OK":
             return self.v("okBrief", model=requested)
         if res.overall == "UNSUPPORTED":
@@ -1529,7 +1570,8 @@ class WebApp:
         verdicts = [r.verdict() for r in settled]
         if "REROUTED" in verdicts:
             served = sorted({m for r in settled for m in r.other_models()})
-            brief = " ".join([self.v("liveBadBrief", requested=requested, served=", ".join(served) or "?",
+            sep = "" if self.lang == "zh" else " "
+            brief = sep.join([self.v("liveBadBrief", requested=requested, served=", ".join(served) or "?",
                                      bad=verdicts.count("REROUTED"), total=len(settled)), self.v("badTip")])
             return "bad", self.u("liveChipBad"), self.u("badHead"), brief
         ok_turn = any(r.kind == "turn" and v == "ok" for r, v in zip(settled, verdicts))
@@ -1595,7 +1637,7 @@ class WebApp:
         with self.lock:
             self._start_threads()
             helps = {}
-            for lang in ("ko", "en"):
+            for lang in ("zh", "ko", "en"):
                 pages = webtext.HELP[lang]
                 helps[lang] = {
                     "usage": pages["usage"], "terms": pages["terms"], "guide": pages["guide"],
@@ -2108,7 +2150,7 @@ def feed_fake_live(app: WebApp) -> None:
 # ------------------------------------------------------------------ entry point
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="codex-routing-detector-gui", add_help=True)
-    ap.add_argument("--lang", default=None, choices=["en", "ko"], help="interface language (remembered)")
+    ap.add_argument("--lang", default=None, choices=["en", "ko", "zh"], help="interface language (remembered)")
     ap.add_argument("--fake", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--auto-check", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--auto-live", action="store_true", help=argparse.SUPPRESS)
@@ -2145,7 +2187,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if sys.stderr is not None:
             print(msg, file=sys.stderr)
 
-    lang = a.lang or tkgui.load_settings().get("lang") or "en"
+    lang = a.lang or tkgui.load_settings().get("lang") or "zh"
     try:
         app = WebApp(lang=lang, fake=a.fake, exit_after=a.exit_after,
                      update_check=not a.no_update_check and not a.fake,

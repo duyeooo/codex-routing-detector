@@ -95,6 +95,13 @@ class CheckFlow(WebUiBase):
         self.app.set_option("model", "gpt-6-astra")  # not this machine's config.toml default
         self.app.start_check(confirm=False)
         self.wait_done()
+        self.app.set_lang("zh")
+        vm = self.app.build_vm()
+        self.assertEqual(vm["lang"], "zh")
+        self.assertEqual(vm["check"]["head"], webui.UI["zh"]["badHead"])
+        self.assertEqual(len(vm["check"]["rows"]), 2)
+        self.assertIn("请求了 gpt-6-astra", plain(vm["check"]["brief"]))
+        self.assertIn("gpt-5.6-luna", plain(vm["check"]["brief"]))
         self.app.set_lang("ko")
         vm = self.app.build_vm()
         self.assertEqual(vm["lang"], "ko")
@@ -409,10 +416,12 @@ class Regressions(WebUiBase):
         self.assertEqual(on_disk, f.FONT_LICENSES)
 
 
-USAGE_WORDS = ("Plan", "plan", "usage", "%", "플랜", "사용량", "한도", "요금제")
-STALE_CONTROLS = ("Codex...", "Codex…", "Open log folder", "로그 폴더 열기", "banner", "배너", "Working folder",
-                  "Copy live report", "라이브 보고서 복사", "Help >", "도움말 >", "Codex 설정", "bottom right",
-                  "오른쪽 아래", "Briefing", "브리핑")
+USAGE_WORDS = ("Plan", "plan", "usage", "%", "플랜", "사용량", "한도", "요금제",
+               "套餐", "用量", "额度", "订阅", "方案", "计划")
+STALE_CONTROLS = ("Codex...", "Codex…", "Open log folder", "로그 폴더 열기", "打开日志目录", "banner", "배너", "横幅",
+                  "Working folder", "工作目录", "Copy live report", "라이브 보고서 복사", "复制实时报告",
+                  "Help >", "도움말 >", "帮助 >", "Codex 설정", "Codex 设置", "bottom right",
+                  "오른쪽 아래", "右下角", "Briefing", "브리핑", "简报")
 
 
 class WebWording(WebUiBase):
@@ -428,7 +437,8 @@ class WebWording(WebUiBase):
     def test_brief_names_the_called_and_answering_model_only(self):
         # the user asked for: "called X, Y answered", without plan / usage talk
         for lang, called, answered in (("en", "You called gpt-6-astra", "gpt-5.6-luna answered"),
-                                       ("ko", "gpt-6-astra 모델을 불렀는데", "gpt-5.6-luna 모델이 대답했어요")):
+                                       ("ko", "gpt-6-astra 모델을 불렀는데", "gpt-5.6-luna 모델이 대답했어요"),
+                                       ("zh", "你请求了 gpt-6-astra", "实际回答的是 gpt-5.6-luna")):
             c = self.check_as("gpt-6-astra", lang)
             self.assertIn(called, plain(c["brief"]))
             self.assertIn(answered, plain(c["brief"]))
@@ -459,7 +469,7 @@ class WebWording(WebUiBase):
 
     def test_no_verdict_text_talks_about_plan_or_usage(self):
         import codex_routing_webtext as wt
-        for lang in ("ko", "en"):
+        for lang in ("zh", "ko", "en"):
             for key, text in wt.VERDICT[lang].items():
                 for word in USAGE_WORDS:
                     self.assertNotIn(word, text, (lang, key, word))
@@ -480,16 +490,22 @@ class WebWording(WebUiBase):
         def fields(text):
             return {f for _, f, _, _ in string.Formatter().parse(text) if f}
 
-        for table in (wt.TEXT, wt.VERDICT):
-            self.assertEqual(set(table["ko"]), set(table["en"]))
-            for key in table["ko"]:
-                self.assertEqual(fields(table["ko"][key]), fields(table["en"][key]), key)
+        for table in (wt.TEXT, wt.VERDICT, webui.UI):
+            for lang in ("ko", "zh"):
+                self.assertEqual(set(table[lang]), set(table["en"]))
+                for key in table["en"]:
+                    self.assertEqual(fields(table[lang][key]), fields(table["en"][key]), (lang, key))
+        for table in (gui.STRINGS, gui.MENU):
+            for lang in ("ko", "zh"):
+                self.assertEqual(set(table[lang]), set(table["en"]))
+                for key in table["en"]:
+                    self.assertEqual(fields(table[lang][key]), fields(table["en"][key]), (lang, key))
         for key in wt.TEXT["en"]:  # every override replaces a key the shared table really has
             self.assertIn(key, gui.STRINGS["en"], key)
 
     def test_help_pages_are_well_formed_and_describe_this_window(self):
         import codex_routing_webtext as wt
-        for lang in ("ko", "en"):
+        for lang in ("zh", "ko", "en"):
             pages = wt.HELP[lang]
             for kind in ("usage", "terms"):
                 self.assertTrue(pages[kind])
@@ -510,17 +526,18 @@ class WebWording(WebUiBase):
         helps = self.app.init()["helps"]
         self.assertEqual(helps["en"]["about"]["version"], cmc.__version__)
         self.assertIn("usage", helps["ko"])
+        self.assertIn("usage", helps["zh"])
 
     def test_live_guide_explains_codex_side_requests(self):
         # Codex sends its own requests to a smaller model (conversation title and similar chores) at
         # the start of a session; users read that ok line as a reroute unless the guide says so. The
         # model varies: gpt-5.6-luna in September 2026, gpt-5.6-terra beside gpt-6.1-sol in October.
         import codex_routing_webtext as wt
-        for lang in ("ko", "en"):
+        for lang in ("zh", "ko", "en"):
             guide = json.dumps(wt.HELP[lang]["guide"], ensure_ascii=False)
             self.assertIn("gpt-5.6-luna → gpt-5.6-luna", guide, lang)
             self.assertIn("gpt-5.6-terra", guide, lang)
-        for lang in ("en", "ko"):
+        for lang in ("en", "ko", "zh"):
             for slug in ("gpt-5.6-luna", "gpt-5.6-terra"):
                 self.assertIn(slug, gui.STRINGS[lang]["guide_body"], lang)
 
@@ -662,7 +679,7 @@ class MascotPictures(WebUiBase):
         self.assertGreaterEqual(len(copies), 5)
         for path, key in copies.items():
             self.assertEqual((root / path).read_bytes(), base64.b64decode(assets.IMAGES[key]), path)
-        for readme in ("README.md", "README.ko.md"):
+        for readme in ("README.md", "README.ko.md", "README.zh.md"):
             text = (root / readme).read_text(encoding="utf-8")
             self.assertIn('src="art/source/mascot_anim.webp"', text)
             self.assertIn('srcset="docs/mascot.png"', text)
